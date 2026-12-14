@@ -84,6 +84,17 @@ if aviso:
                 unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ detalhes / edição
+@st.dialog("Adicionar unidade neste dia")
+def adicionar_unidade(dia: date):
+    st.markdown(f"**Data escolhida:** {dia.strftime('%d/%m/%Y')} ({DIAS[dia.weekday()].capitalize()})")
+    st.write("Para incluir uma nova unidade no calendário, abra um chamado no Sults. "
+             "A inclusão é feita pela equipe a partir do chamado.")
+    st.markdown("**Informe no chamado:** marca, nome da unidade, responsável e a data de migração desejada.")
+    st.code(f"Solicitação de inclusão de unidade no Calendário de Migrações\nData desejada: {dia.strftime('%d/%m/%Y')}\n"
+            "Marca:\nUnidade:\nResponsável:", language=None)
+    st.link_button("Abrir chamado no Sults", config.SULTS_CHAMADOS_URL, type="primary", use_container_width=True)
+
+
 @st.dialog("Detalhes da migração", width="large")
 def detalhes(u: dict):
     st.markdown(f"### {u['unidade']}")
@@ -208,6 +219,8 @@ with aba_cal:
                     classe = "hoje" if dia == hoje else ("fora" if not no_mes else "")
                     st.markdown(f"<div class='tr-dia {classe}'>{dia.day}</div>", unsafe_allow_html=True)
                     if no_mes:
+                        if st.button("＋", key=f"add-{dia.isoformat()}", help="Adicionar unidade neste dia (via chamado no Sults)"):
+                            st.session_state["adicionar"] = dia
                         for r in por_dia.get(dia, []):
                             contador += 1
                             if st.button(r.unidade, key=f"chip-{r.status}-{contador}", use_container_width=True,
@@ -239,8 +252,11 @@ with aba_lista:
             use_container_width=True, hide_index=True)
 
 alvo = st.session_state.pop("abrir", None)
+novo_dia = st.session_state.pop("adicionar", None)
 if alvo:
     detalhes(alvo)
+elif novo_dia:
+    adicionar_unidade(novo_dia)
 
 st.markdown(
     f"<div class='tr-rodape'>Fonte: planilha PROJETOS PREOP 2026 - DASH, aba {config.ABA} (Tipo = Migração) · {descricao} · "
@@ -248,3 +264,4 @@ st.markdown(
     f"{int(df['editado'].sum())} com edição feita no site.</div>",
     unsafe_allow_html=True,
 )
+

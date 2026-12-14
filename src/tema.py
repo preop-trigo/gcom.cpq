@@ -65,6 +65,9 @@ h1,h2,h3 {{ font-family:'Museo Slab','Roboto Slab',Georgia,serif; font-weight:50
 [class*="st-key-chip-concluida"] button {{ background:{COR_CONCLUIDA}; border:1px solid #004D31; color:#FFFFFF; }}
 [class*="st-key-chip-"] button:hover {{ filter:brightness(.93); }}
 [class*="st-key-chip-"] {{ margin-bottom:-6px; }}
+[class*="st-key-add-"] button {{ min-height:0; width:auto; padding:0 7px; border:1px dashed {CINZA_CLARO}; background:transparent; color:{CINZA}; border-radius:6px; }}
+[class*="st-key-add-"] button p {{ font-size:12px; line-height:1.3; }}
+[class*="st-key-add-"] button:hover {{ border-color:{AMARELO}; color:{TEXTO}; background:#FFF8E5; }}
 </style>
 """
 
@@ -90,3 +93,4 @@ def legenda() -> str:
 
 def kpi(rotulo: str, valor, cor: str = PRETO) -> str:
     return f"<div class='tr-kpi' style='border-top-color:{cor}'><div class='n'>{valor}</div><div class='l'>{rotulo}</div></div>"
+

@@ -84,6 +84,9 @@ if aviso:
                 unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ detalhes / edição
+SULTS_URL = getattr(config, "SULTS_CHAMADOS_URL", "https://grupotrigo.sults.com.br/chamados/recebido?i=0")
+
+
 @st.dialog("Adicionar unidade neste dia")
 def adicionar_unidade(dia: date):
     st.markdown(f"**Data escolhida:** {dia.strftime('%d/%m/%Y')} ({DIAS[dia.weekday()].capitalize()})")
@@ -92,7 +95,7 @@ def adicionar_unidade(dia: date):
     st.markdown("**Informe no chamado:** marca, nome da unidade, responsável e a data de migração desejada.")
     st.code(f"Solicitação de inclusão de unidade no Calendário de Migrações\nData desejada: {dia.strftime('%d/%m/%Y')}\n"
             "Marca:\nUnidade:\nResponsável:", language=None)
-    st.link_button("Abrir chamado no Sults", config.SULTS_CHAMADOS_URL, type="primary", use_container_width=True)
+    st.link_button("Abrir chamado no Sults", SULTS_URL, type="primary", use_container_width=True)
 
 
 @st.dialog("Detalhes da migração", width="large")

@@ -50,3 +50,4 @@ pip install pytest && pytest tests
 ```
 
 Requer Streamlit ≥ 1.40.
+

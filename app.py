@@ -271,3 +271,4 @@ st.markdown(
     f"{int(df['editado'].sum())} com edição feita no site.</div>",
     unsafe_allow_html=True,
 )
+

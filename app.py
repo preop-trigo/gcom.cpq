@@ -7,7 +7,6 @@ As edições ficam em banco próprio e são preservadas a cada nova leitura da p
 Executar:  streamlit run app.py
 """
 import calendar
-import hmac
 from collections import defaultdict
 from datetime import date, datetime
 
@@ -43,7 +42,7 @@ def carregar(fonte: str, url: str, local: str):
 hoje = date.today()
 st.session_state.setdefault("ano_sel", hoje.year)
 st.session_state.setdefault("mes_sel", MESES[hoje.month - 1])
-st.session_state.setdefault("editor", False)
+st.session_state["editor"] = True  # edição aberta, sem senha
 
 
 def mover(delta: int):
@@ -58,7 +57,6 @@ def ir_hoje():
 
 
 # ------------------------------------------------------------------ barra lateral
-senha_cfg = config.valor("EDIT_PASSWORD")
 with st.sidebar:
     st.header("Fonte de dados")
     fonte = st.radio("Origem", ["SharePoint", "Arquivo local"], index=0)
@@ -67,24 +65,6 @@ with st.sidebar:
     if st.button("Atualizar planilha agora", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
-
-    st.header("Edição")
-    if not senha_cfg:
-        st.markdown("<div class='tr-aviso'>Edição desativada: defina <b>EDIT_PASSWORD</b> nos secrets ou no ambiente.</div>",
-                    unsafe_allow_html=True)
-    elif st.session_state["editor"]:
-        st.success("Edição liberada nesta sessão.")
-        if st.button("Bloquear edição", use_container_width=True):
-            st.session_state["editor"] = False
-            st.rerun()
-    else:
-        tentativa = st.text_input("Senha de edição", type="password", help="Senha única do time Pré-Op.")
-        if tentativa:
-            if hmac.compare_digest(tentativa.encode(), senha_cfg.encode()):
-                st.session_state["editor"] = True
-                st.rerun()
-            else:
-                st.error("Senha incorreta.")
 
 # ------------------------------------------------------------------ dados
 try:
@@ -133,10 +113,7 @@ def detalhes(u: dict):
         st.warning(f"Depois da sua edição, a planilha passou a indicar a data {u['data_planilha_br']}. "
                    "Sua edição foi mantida; use 'Voltar para a planilha' para adotar a data da planilha.")
 
-    if not st.session_state["editor"]:
-        st.markdown("<div class='tr-aviso'>Para editar data ou status, libere a edição com a senha na barra lateral.</div>",
-                    unsafe_allow_html=True)
-    else:
+    if True:
         st.markdown("---")
         f1, f2 = st.columns(2)
         data_atual = pd.Timestamp(u["data_iso"]).date() if u["data_iso"] else date.today()
@@ -240,7 +217,7 @@ with aba_cal:
     sem_data = fil[fil["data"].isna()]
     if not sem_data.empty:
         with st.expander(f"Sem data prevista ({len(sem_data)})"):
-            st.caption("Migrações previstas na planilha ainda sem data. Abra a unidade para definir a data (com a edição liberada).")
+            st.caption("Migrações previstas na planilha ainda sem data. Abra a unidade para definir a data .")
             cs = st.columns(4)
             for i, r in enumerate(sem_data.sort_values(["marca", "unidade"]).itertuples(index=False)):
                 with cs[i % 4]:
@@ -271,4 +248,3 @@ st.markdown(
     f"{int(df['editado'].sum())} com edição feita no site.</div>",
     unsafe_allow_html=True,
 )
-

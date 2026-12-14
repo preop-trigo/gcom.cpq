@@ -34,3 +34,8 @@ def valor(nome: str, padrao: str | None = None) -> str | None:
     except Exception:  # sem arquivo de secrets
         v = None
     return str(v) if v else padrao
+
+
+# Link para abertura de chamados no Sults (usado para solicitar a inclusão de novas unidades)
+SULTS_CHAMADOS_URL = valor("SULTS_CHAMADOS_URL", "https://grupotrigo.sults.com.br/chamados/recebido?i=0")
+
